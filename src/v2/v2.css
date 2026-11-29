@@ -244,25 +244,14 @@ html.typing .v2 .board { visibility: visible !important; }
 @keyframes nudge { 50% { translate: 0 -8px; } }
 @keyframes nudge-down { 50% { translate: 0 8px; } }
 @media (prefers-reduced-motion: reduce) { .nudge i { animation: none; } }
-/* ?hint=1|2|3 (29 Nov, options for the couple: guests miss the hint). Bigger words in all three. */
-.nudge[class*=" h"] span { font-size: 1.08rem; letter-spacing: 0.26em; }
-.nudge em { display: grid; justify-items: center; }
-.nudge em i { margin: -5px 0 0; animation: chev 1.5s ease-in-out infinite; }
-.nudge em i:nth-child(1) { animation-delay: 0.36s; } .nudge em i:nth-child(2) { animation-delay: 0.18s; }
+/* swipe version: a small solid pill in the jeep's green, like the music button, lifting gently (the couple's pick, 29 Nov) */
+.nudge:not(.down) { filter: none; }
+.nudge .pill { display: flex; align-items: center; gap: 9px; padding: 9px 17px 9px 14px; border-radius: 999px; border: 1px solid rgba(243, 220, 154, 0.75); background: rgba(46, 70, 54, 0.93); box-shadow: 0 4px 12px rgba(20, 30, 20, 0.35); animation: nudge 1.6s ease-in-out infinite; }
+.nudge .pill span { font-size: 0.8rem; letter-spacing: 0.24em; }
+.nudge em { display: grid; justify-items: center; margin-top: 7px; }
+.nudge em i { width: 10px; height: 10px; border-width: 2px 0 0 2px; margin: -5px 0 0; animation: chev 1.5s ease-in-out infinite; }
+.nudge em i:nth-child(1) { animation-delay: 0.18s; }
 @keyframes chev { 0%, 100% { opacity: 0.15; translate: 0 5px; } 45% { opacity: 1; translate: 0 -3px; } }
-/* 1: three arrows running upwards */
-.nudge.h1 em { margin: 14px 0 -6px; } .nudge.h1 em i { width: 24px; height: 24px; border-width: 3px 0 0 3px; margin-top: -10px; }
-/* 2: a finger sliding up, leaving a streak */
-.nudge.h2 { gap: 4px; }
-.nudge.h2 b { position: relative; display: block; width: 46px; height: 92px; }
-.nudge.h2 b::before { content: ''; position: absolute; left: 19px; top: 14px; width: 4px; height: 52px; border-radius: 2px; background: linear-gradient(currentColor, transparent); transform-origin: 50% 100%; animation: streak 1.9s ease-in-out infinite; }
-.nudge.h2 svg { position: absolute; left: 0; bottom: 0; width: 46px; height: 46px; fill: currentColor; animation: finger 1.9s ease-in-out infinite; }
-@keyframes finger { 0% { translate: 0 0; opacity: 0; } 18% { opacity: 1; } 70% { translate: 0 -44px; opacity: 1; } 100% { translate: 0 -44px; opacity: 0; } }
-@keyframes streak { 0%, 18% { scale: 1 0; opacity: 0; } 70% { scale: 1 1; opacity: 0.8; } 100% { scale: 1 1; opacity: 0; } }
-/* 3: a solid button-like pill in the jeep's green, like the music button, lifting gently */
-.nudge.h3 { filter: none; }
-.nudge .pill { display: flex; align-items: center; gap: 12px; padding: 13px 24px 13px 20px; border-radius: 999px; border: 1px solid rgba(243, 220, 154, 0.75); background: rgba(46, 70, 54, 0.93); box-shadow: 0 6px 16px rgba(20, 30, 20, 0.35); animation: nudge 1.6s ease-in-out infinite; }
-.nudge .pill em { margin-top: 9px; } .nudge .pill em i { width: 13px; height: 13px; margin-top: -7px; }
 /* the music button: a small pill in the top corner; once the music plays it shrinks to the note alone */
 .music { position: fixed; z-index: 50; right: calc(12px + env(safe-area-inset-right, 0px)); top: calc(12px + env(safe-area-inset-top, 0px)); min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(243, 220, 154, 0.7); background: rgba(46, 70, 54, 0.92); color: #FBF6EC; font: 600 0.95rem var(--f-serif); cursor: pointer; box-shadow: 0 4px 12px rgba(20, 30, 20, 0.3); }
 .music.is-on { padding: 0; background: rgba(46, 70, 54, 0.7); }
