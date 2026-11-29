@@ -87,14 +87,22 @@ const PACE: [number, number, number][] = [
   [0.65, 0.97, 2.6],  // the far leaves part; "You Are Invited" fades
   [0.97, 1.8, 3.2],   // the two name clouds drift in and meet
   [1.8, 2.95, 3.4],   // the clouds leave sideways, the forest sinks, the river road appears
-  [2.95, 4.2, 4.0],   // the jeep drives in and stops, the families board comes down, the hornbill lands on the bonnet
+  // (29 Nov, the couple: the boards come down about 20% slower. Each board's own stretch is split out and given
+  // 1.2x the seconds it had; the rest of its scene keeps its pace.)
+  [2.95, 3.6, 2.08],  // the jeep drives in
+  [3.6, 4.15, 2.11],  // the families board comes down as the jeep stops, the hornbill lands on the bonnet
+  [4.15, 4.2, 0.16],
   [4.2, 5.45, 3.4],   // the jeep drives away, the hornbill lifts off
   [5.45, 6.25, 0.5],  // nothing moves here
   [6.25, 7.2, 2.8],   // the families board lifts, the river sinks, the resort rises
-  [7.2, 8.6, 3.6],    // the jeep rolls up to the gate, the date board comes down, the hornbill lands
+  [7.2, 7.7, 1.29],   // the jeep rolls up to the gate
+  [7.7, 8.25, 1.7],   // the date board comes down
+  [8.25, 8.6, 0.9],   // the hornbill lands
   [8.6, 9.45, 1.8],   // the date board goes up
   [9.45, 10.6, 4.2],  // dusk falls, the windows light, the fireflies come out
-  [10.6, U, 2.8],     // the RSVP board comes down, the hornbill lands on it
+  [10.6, 10.95, 0.98],
+  [10.95, 11.5, 1.85], // the RSVP board comes down
+  [11.5, U, 0.28],     // the hornbill lands on it
 ]
 // where the story rests, in TIMELINE time: invited · the names joined · the jeep at rest with the families · the
 // resort with the date · dusk with every light on · the RSVP
