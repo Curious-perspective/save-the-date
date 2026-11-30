@@ -4,6 +4,7 @@ export type Rsvp = {
   phone?: string
   attending: 'yes' | 'no'
   guests?: number
+  side?: 'bride' | 'groom' | ''
 }
 
 // text/plain body = "simple" request, so the browser skips the CORS preflight Apps Script can't answer.

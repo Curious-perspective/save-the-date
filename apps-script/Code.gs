@@ -8,7 +8,7 @@
  *  3. In the website folder, create .env.local with:  VITE_RSVP_URL=<that URL>
  *  Re-deploy (Manage deployments → edit → New version) after any edit here.
  */
-const HEADERS = ['Timestamp', 'Name', 'Email', 'Phone', 'Attending', 'Guests'];
+const HEADERS = ['Timestamp', 'Name', 'Email', 'Phone', 'Attending', 'Guests', 'Side'];
 
 function doPost(e) {
   try {
@@ -18,6 +18,7 @@ function doPost(e) {
     const attending = d.attending === 'yes' ? 'Yes' : d.attending === 'no' ? 'No' : '';
     if (!name || !attending) return json({ ok: false, error: 'Name and attendance are required.' });
 
+    const side = d.side === 'bride' ? 'Bride' : d.side === 'groom' ? 'Groom' : '';
     const guests = Math.max(0, Math.min(20, parseInt(d.guests, 10) || 0));
     // ponytail: leading ' stops a value like "=HYPERLINK(...)" running as a formula in the sheet
     const safe = (v) => (/^[=+\-@]/.test(v) ? "'" + v : v);
@@ -27,8 +28,9 @@ function doPost(e) {
     try {
       const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
       if (sheet.getLastRow() === 0) sheet.appendRow(HEADERS);
+      else if (!sheet.getRange(1, 7).getValue()) sheet.getRange(1, 7).setValue('Side'); // a sheet started before this column existed
       sheet.appendRow([new Date(), safe(name), safe(clean(d.email, 200)), safe(clean(d.phone, 40)),
-        attending, attending === 'Yes' ? guests : 0]);
+        attending, attending === 'Yes' ? guests : 0, side]);
     } finally {
       lock.releaseLock();
     }

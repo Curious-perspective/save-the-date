@@ -355,3 +355,9 @@ html.typing .v2 .board { visibility: visible !important; }
 .b-rock .board-in { gap: 8px; }
 .b-rock .board-btn { min-height: 48px; }
 .b-rock .board-k { max-width: 13em; margin-inline: auto; letter-spacing: 0.14em; } /* the stone narrows towards its crown: keep the first line short */
+
+/* bride's side / groom's side: two small boxes on the name step (the couple, 30 Nov); optional, one or none */
+.board-side { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.board-side button { min-height: 38px; border-radius: 10px; border: 1px solid #8A6418; background: #FFFDF8; color: #8A6418; font: 600 0.95rem var(--f-serif); cursor: pointer; padding: 0 6px; }
+.board-side button[aria-pressed="true"] { background: #2E4636; border-color: #2E4636; color: #FBF6EC; }
+.board-side button:focus-visible { outline: 2px solid #3B2414; outline-offset: 2px; }

@@ -14,6 +14,7 @@ export default function RsvpBoard({ onSent }: { onSent: (a: 'yes' | 'no' | null)
   const [attending, setAttending] = useState<'yes' | 'no' | ''>('')
   const [name, setName] = useState('')
   const [guests, setGuests] = useState(1)
+  const [side, setSide] = useState<'bride' | 'groom' | ''>('') // optional: tapping the chosen box again clears it
   const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
@@ -33,7 +34,7 @@ export default function RsvpBoard({ onSent }: { onSent: (a: 'yes' | 'no' | null)
     leave(); setError(''); setSending(true)
     try {
       if (!demo) {
-        const res = await sendRsvp({ name: name.trim(), phone, email, attending: attending as 'yes' | 'no', guests: attending === 'yes' ? guests : 0 })
+        const res = await sendRsvp({ name: name.trim(), phone, email, attending: attending as 'yes' | 'no', guests: attending === 'yes' ? guests : 0, side })
         if (!res.ok) throw new Error(res.error)
       }
       const done = { name: name.trim(), attending: attending as 'yes' | 'no' }
@@ -69,6 +70,9 @@ export default function RsvpBoard({ onSent }: { onSent: (a: 'yes' | 'no' | null)
           <label className="board-fld" htmlFor="b-name"><span>Your name</span>
             <input id="b-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
           </label>
+          <div className="board-side" role="group" aria-label="Which side are you from? (optional)">
+            {(['bride', 'groom'] as const).map((s) => <button key={s} type="button" aria-pressed={side === s} onClick={() => setSide(side === s ? '' : s)}>{s === 'bride' ? 'Bride’s side' : 'Groom’s side'}</button>)}
+          </div>
           {attending === 'yes' && (
             <div className="board-fld"><span id="b-guests">Guests, including you</span>
               <div className="board-step" role="group" aria-labelledby="b-guests">
