@@ -14,7 +14,7 @@ export default function RsvpBoard({ onSent }: { onSent: (a: 'yes' | 'no' | null)
   const [attending, setAttending] = useState<'yes' | 'no' | ''>('')
   const [name, setName] = useState('')
   const [guests, setGuests] = useState(1)
-  const [side, setSide] = useState<'bride' | 'groom' | ''>('') // optional: tapping the chosen box again clears it
+  const [side, setSide] = useState<'bride' | 'groom' | ''>('') // required (the couple, 1 Dec)
   const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
@@ -23,10 +23,11 @@ export default function RsvpBoard({ onSent }: { onSent: (a: 'yes' | 'no' | null)
 
   const choose = (a: 'yes' | 'no') => { setAttending(a); setError(''); setStep(2) }
   const leave = () => (document.activeElement as HTMLElement | null)?.blur() // a field that is about to be removed must be left first: iPhones fire no blur for a removed field
-  const toStep3 = (e: FormEvent) => { e.preventDefault(); if (!name.trim()) return setError('Please add your name.'); leave(); setError(''); setStep(3) }
+  const toStep3 = (e: FormEvent) => { e.preventDefault(); if (!name.trim()) return setError('Please add your name.'); if (!side) return setError('Please choose Bride’s side or Groom’s side.'); leave(); setError(''); setStep(3) }
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (phone && !/^\+?[\d\s-]{7,16}$/.test(phone)) return setError('That phone number doesn\'t look right. You can leave it empty.')
+    if (!phone.trim()) return setError('Please add your phone number.')
+    if (!/^\+?[\d\s-]{7,16}$/.test(phone.trim())) return setError('That phone number doesn\'t look right.')
     if (email && !/^\S+@\S+\.\S+$/.test(email)) return setError('That email doesn\'t look right. You can leave it empty.')
     // ponytail: `?demo=1` shows the ending without sending anything (for the couple to review before the sheet is connected); remove at launch
     const demo = new URLSearchParams(location.search).has('demo')
@@ -70,8 +71,8 @@ export default function RsvpBoard({ onSent }: { onSent: (a: 'yes' | 'no' | null)
           <label className="board-fld" htmlFor="b-name"><span>Your name</span>
             <input id="b-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
           </label>
-          <div className="board-side" role="group" aria-label="Which side are you from? (optional)">
-            {(['bride', 'groom'] as const).map((s) => <button key={s} type="button" aria-pressed={side === s} onClick={() => setSide(side === s ? '' : s)}>{s === 'bride' ? 'Bride’s side' : 'Groom’s side'}</button>)}
+          <div className="board-side" role="group" aria-label="Which side are you from?">
+            {(['bride', 'groom'] as const).map((s) => <button key={s} type="button" aria-pressed={side === s} onClick={() => { setSide(s); setError('') }}>{s === 'bride' ? 'Bride’s side' : 'Groom’s side'}</button>)}
           </div>
           {attending === 'yes' && (
             <div className="board-fld"><span id="b-guests">Guests, including you</span>
@@ -88,8 +89,8 @@ export default function RsvpBoard({ onSent }: { onSent: (a: 'yes' | 'no' | null)
       )}
       {step === 3 && (
         <form onSubmit={submit} noValidate className="board-form">
-          <label className="board-fld" htmlFor="b-phone"><span>Phone <i>(optional)</i></span>
-            <input id="b-phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="+91" />
+          <label className="board-fld" htmlFor="b-phone"><span>Phone</span>
+            <input id="b-phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="+91" required />
           </label>
           <label className="board-fld" htmlFor="b-email"><span>Email <i>(optional)</i></span>
             <input id="b-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
