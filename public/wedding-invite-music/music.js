@@ -66,16 +66,19 @@
     const t = tl.time(); let i = 0; while (i + 1 < from.length && t >= from[i + 1]) i++; return i
   }
 
-  // ---- on and off. It starts by itself where the browser allows that, otherwise with the first touch, which is the first swipe
+  // ---- on and off. It starts by itself where the browser allows that, otherwise with the first TAP. A swipe is not enough: a trackpad never counts,
+  // and on an iPhone a finger that has moved does not either (WebKit bugs 212117 and 248265). So while the browser holds the sound back (body.hush)
+  // the button asks for a tap instead of a swipe, and a tap anywhere does the same as the button
   let on = true; try { on = sessionStorage.music !== 'off' } catch {}
   const button = document.createElement('button'); button.id = 'sound'; button.type = 'button'
   button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5.5l10-2v12"/><ellipse cx="6.5" cy="17.5" rx="2.6" ry="2.1"/><ellipse cx="16.5" cy="15.5" rx="2.6" ry="2.1"/><path class="no" d="M4 3.5l16 17"/></svg>'
   const css = document.createElement('style'); css.textContent = `#sound{position:fixed;z-index:60;top:calc(4px + env(safe-area-inset-top));right:max(4px,calc(50vw - var(--H,100vh)*.31 + 4px));width:48px;height:48px;padding:6px;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #sound svg{display:block;width:36px;height:36px;padding:8px;border-radius:50%;border:1px solid rgba(255,246,228,.45);background:rgba(46,70,54,.85);fill:#FFF6E4;stroke:#FFF6E4;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#sound path{fill:none}#sound .no{stroke-width:2.2;display:none}#sound.off .no{display:block}#sound:focus-visible{outline:3px solid #FFF6E4;outline-offset:-3px;border-radius:50%}`
+#sound path{fill:none}#sound .no{stroke-width:2.2;display:none}#sound.off .no{display:block}#sound:focus-visible{outline:3px solid #FFF6E4;outline-offset:-3px;border-radius:50%}
+body.hush .stage{cursor:pointer}body.hush #play>span{display:none}body.hush #play>span+b{font-size:0}body.hush #play>span+b::after{content:'Tap to go on';font-size:14px}body.hush #play[data-stop='0']>span+b::after{content:'Tap to open'}`
   document.head.append(css); document.body.append(button)
   const playing = () => on && ctx.state === 'running'
-  const show = () => { button.classList.toggle('off', !playing()); button.setAttribute('aria-label', playing() ? 'Turn the music off' : 'Turn the music on') }
+  const show = () => { button.classList.toggle('off', !playing()); button.setAttribute('aria-label', playing() ? 'Turn the music off' : 'Turn the music on'); document.body.classList.toggle('hush', on && !document.hidden && !playing()) }
   const wake = () => { if (on && !document.hidden && ctx.state !== 'running') ctx.resume().catch(() => {}) }
   let rest
   button.addEventListener('click', () => {
@@ -85,6 +88,9 @@
     show()
   })
   for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, (ev) => { if (!button.contains(ev.target)) wake() }, { capture: true, passive: true })
+  let asked = false; const go1 = document.getElementById('play')
+  addEventListener('pointerdown', (e) => { asked = document.body.classList.contains('hush') && !e.target.closest('button,a,input,textarea') }, true)
+  addEventListener('click', () => { if (asked && go1 && !go1.classList.contains('off')) go1.click(); asked = false }) // iPhones send this only because of the cursor above
   document.addEventListener('visibilitychange', () => { document.hidden ? ctx.suspend() : wake() })
   ctx.addEventListener('statechange', show)
   if (on) master.gain.value = 1
