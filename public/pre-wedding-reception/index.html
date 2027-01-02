@@ -31,7 +31,7 @@
   /* Didot and Snell Roundhand are the faces of the approved still (on every Apple device); the web fonts stand in elsewhere */
   body { display: grid; place-items: center; font-family: Didot, 'Bodoni Moda', 'Bodoni 72', Georgia, serif; }
   .stage {
-    --car-w: 30cqw; --car-h: 66.5cqw;                 /* car.webp is 630 x 1396 */
+    --car-w: 28cqw; --car-h: 62.1cqw;                 /* car.webp is 630 x 1396 */
     --y0: calc(-1 * var(--car-h) - 6cqw);              /* car waits out of sight above the top */
     --y1: calc(96cqh - var(--car-h));                  /* car at rest near the bottom */
     --road-h: 302.2cqw;                                /* the painting: 170cqw wide x 1536/864 */
@@ -48,6 +48,7 @@
   /* the lettering lies on the stone (34.1%..66% of the painting) and rides with it */
   .words { position: absolute; left: 34.1%; width: 31.9%; top: 0; height: 100cqh;
     display: flex; flex-direction: column; align-items: center; text-align: center; padding: 9.5cqw 1cqw 0; }
+  .words.one { padding-top: 14cqw; height: calc(var(--y1) - 3.5cqw); max-height: 128cqw; justify-content: space-between; }
   .words > * { opacity: 0; transition: opacity 1.8s ease; }
   .one > .on { opacity: 1; }                           /* each line shows once the car is well past it */
   .end .one > * { opacity: 0; transition: opacity 1.2s ease; }
@@ -127,15 +128,21 @@
 
     <div class="words one">
       <p class="host">Dr. Anju Garg<br>&amp; Dr. Rakesh Garg</p>
-      <p class="ital gap-s">would love to invite you<br>to the</p>
-      <p class="caps ink gap-m">Pre-Wedding<br>Reception</p>
-      <p class="ital gap-s">of</p>
-      <h1 class="script names">Shreya &amp;<br>Akshay</h1>
-      <p class="caps gap-m">Saturday</p>
-      <p class="date">13 February 2027</p>
-      <p class="ital">7 pm onwards</p>
-      <p class="caps gap-s">City Park Resort</p>
-      <p class="ital">Main Rohtak Road, Mundka</p>
+      <p class="ital">would love to invite you<br>to the</p>
+      <p class="caps ink">Pre-Wedding<br>Reception</p>
+      <div>
+        <p class="ital">of</p>
+        <h1 class="script names">Shreya &amp;<br>Akshay</h1>
+      </div>
+      <div>
+        <p class="caps">Saturday</p>
+        <p class="date">13 February 2027</p>
+        <p class="ital">7 pm onwards</p>
+      </div>
+      <div>
+        <p class="caps">City Park Resort</p>
+        <p class="ital">Main Rohtak Road, Mundka</p>
+      </div>
     </div>
 
     <div class="words two">
