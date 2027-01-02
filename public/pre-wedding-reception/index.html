@@ -72,13 +72,13 @@
 
   /* THE OPENING: the drive at night, only the monogram glowing. A tap lights the lanterns pair by pair
      (each .lit is the same painting seen through two round windows over the dark), then the dark lifts. */
-  .dark { position: absolute; inset: 0; background: #060a07; opacity: .9; transition: opacity 3s ease; }
-  .lit { position: absolute; inset: 0; background: url(drive.webp) 0 0 / 100% 100%; opacity: 0; transition: opacity 2.2s ease;
+  .dark { position: absolute; inset: 0; background: #060a07; opacity: .9; transition: opacity 3.8s ease-in; }
+  .lit { position: absolute; inset: 0; background: url(drive.webp) 0 0 / 100% 100%; opacity: 0; transition: opacity 1.6s ease;
     --m: rgba(0,0,0,.9) 0%, rgba(0,0,0,.5) 22%, rgba(0,0,0,.2) 50%, rgba(0,0,0,.06) 75%, transparent 100%;   /* a soft, wide vignette, not a spotlight: his call */
     -webkit-mask-image: radial-gradient(circle 52cqw at 27.4% var(--y), var(--m)), radial-gradient(circle 52cqw at 72.6% var(--y), var(--m));
     mask-image: radial-gradient(circle 52cqw at 27.4% var(--y), var(--m)), radial-gradient(circle 52cqw at 72.6% var(--y), var(--m)); }
   .lamps .lit { opacity: 1; transition-delay: calc(var(--i) * .7s); }
-  .open .dark { opacity: 0; }
+  .lamps .dark { opacity: 0; }   /* the night lifts with the lanterns, done as the last pair comes on: no separate step */
   .door { position: absolute; z-index: 2; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 5cqw; color: #E9D9B8; opacity: 0; transition: opacity 1.6s ease; }
   .ready .door { opacity: 1; }
@@ -194,12 +194,11 @@
   // the tap: lanterns come on pair by pair, the dark lifts, and the car drives in
   document.getElementById('door').onclick = () => {
     stage.classList.add('lamps')
-    if (calm) { stage.classList.add('open'); return arrive() }
-    setTimeout(() => stage.classList.add('open'), 4 * 700 + 900)      // four pairs are on a phone's first screen
+    if (calm) return arrive()
     setTimeout(() => {
       stage.classList.add('go'); watch()
       car.addEventListener('animationend', arrive, { once: true })
-    }, 4 * 700 + 2600)
+    }, 3 * 700 + 1900)                                    // the fourth pair (the last on a phone's first screen) is on
   }
 
   // one swipe up = the ending; a swipe down comes back
