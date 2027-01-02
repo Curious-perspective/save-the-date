@@ -6,7 +6,7 @@
   // bar: [a bar line, length]: the old piece is left on one of its own bar lines. rate: 1.0595 = one note higher, so that everything is in D. gain: all about equally loud.
   // in: [starts after, grows over (s), opens from Hz (0 = not dull)]; out: [this piece leaves over (s), dull to Hz]
   const PLACES = [
-    { id: 'welcome', leg: 0, part: 0, url: 'music/welcome.mp3?v=2', from: 0.000, loop: [19.44000, 79.44000, 0.02], bar: [5.380, 1.5], gain: 0.5, in: [0, 0.8, 0], out: [3, 900] },
+    { id: 'welcome', leg: 0, part: 0, url: 'music/welcome.mp3?v=2', from: 14, loop: [19.44000, 79.44000, 0.02], bar: [5.380, 1.5], gain: 0.5, in: [0, 0.8, 0], out: [3, 900] },
     { id: 'haldi', leg: 2, part: 0.48, url: 'music/haldi.mp3?v=2', from: 0.250, loop: [17.99600, 93.12643, 0.02], bar: [-3.924, 2.08696], gain: 0.4, in: [0, 1.2, 0], out: [3.5, 500] },
     { id: 'cocktail', leg: 3, part: 0.7, url: 'music/cocktail.mp3?v=2', from: 0.100, loop: [6.48000, 47.16277, 0.02], bar: [6.440, 1.84922], gain: 0.48, in: [0.6, 1.5, 0], out: [3.5, 500] },
     { id: 'baraat', leg: 6, part: 0.72, url: 'music/dhol.mp3?v=2', from: 0.5, loop: [0.5, 44.1224, 0.01], bar: [0.5, 1.3632], gain: 0.7, in: [0, 5, 350], out: [4.5, 600] },
