@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="drive.webp">
-<link rel="preload" as="image" href="car.webp">
+<link rel="preload" as="image" href="monogram.webp">
 <style>
   /* One static page, no build step. Sizes are in cqw/cqh of the stage (a 9:16-or-taller portrait column). */
   * { box-sizing: border-box; margin: 0; }
@@ -20,7 +20,7 @@
   body { display: grid; place-items: center; font-family: Didot, 'Bodoni Moda', 'Bodoni 72', Georgia, serif; }
   .stage {
     --car-w: 30cqw; --car-h: 66.5cqw;                 /* car.webp is 630 x 1396 */
-    --y0: -40cqw;                                      /* car waits, peeking in at the top */
+    --y0: calc(-1 * var(--car-h) - 6cqw);              /* car waits out of sight above the top */
     --y1: calc(95cqh - var(--car-h));                  /* car at rest near the bottom */
     --road-h: 302.2cqw;                                /* the painting: 170cqw wide x 1536/864 */
     --slide: calc(var(--road-h) - 100cqh);             /* the swipe ends on the painting's last screen */
@@ -56,10 +56,28 @@
   .rule { width: 12cqw; height: 1px; background: currentColor; flex: none; }
   .gap-s { margin-top: 2cqw; } .gap-m { margin-top: 3.2cqw; }
 
+  /* THE OPENING: the drive at night, only the monogram glowing. A tap lights the lanterns pair by pair
+     (each .lit is the same painting seen through two round windows over the dark), then the dark lifts. */
+  .dark { position: absolute; inset: 0; background: #060a07; opacity: .9; transition: opacity 3s ease; }
+  .lit { position: absolute; inset: 0; background: url(drive.webp) 0 0 / 100% 100%; opacity: 0; transition: opacity 1.4s ease;
+    --m: #000 0%, rgba(0,0,0,.55) 45%, transparent 100%;
+    -webkit-mask-image: radial-gradient(circle 27cqw at 27.4% var(--y), var(--m)), radial-gradient(circle 27cqw at 72.6% var(--y), var(--m));
+    mask-image: radial-gradient(circle 27cqw at 27.4% var(--y), var(--m)), radial-gradient(circle 27cqw at 72.6% var(--y), var(--m)); }
+  .lamps .lit { opacity: 1; transition-delay: calc(var(--i) * .7s); }
+  .open .dark { opacity: 0; }
+  .door { position: absolute; z-index: 2; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 5cqw; color: #E9D9B8; opacity: 0; transition: opacity 1.6s ease; }
+  .ready .door { opacity: 1; }
+  .lamps .door { opacity: 0; pointer-events: none; }
+  .door img { width: 46cqw; filter: drop-shadow(0 0 3cqw rgba(214, 170, 96, .35)); animation: glow 4s ease-in-out infinite; }
+  .door .caps { font-size: 3cqw; animation: lift2 2.4s ease-in-out infinite; }
+  @keyframes glow { 50% { filter: drop-shadow(0 0 5cqw rgba(214, 170, 96, .6)) brightness(1.15); } }
+  @keyframes lift2 { 50% { translate: 0 -1.2cqw; } }
+
   .car { position: absolute; left: calc(50% - var(--car-w) / 2); top: 0; width: var(--car-w);
     translate: 0 var(--y0); filter: drop-shadow(0 1.2cqw 1.6cqw rgba(0, 0, 0, .45));
     transition: translate 6s cubic-bezier(.5, 0, .85, .65); }
-  .go .car { animation: drive 14s cubic-bezier(.35, 0, .3, 1) 1s both; }   /* slow: his call */
+  .go .car { animation: drive 15s cubic-bezier(.35, 0, .3, 1) both; }   /* slow: his call */
   @keyframes drive { from { translate: 0 var(--y0); } to { translate: 0 var(--y1); } }
   .arrived .car { animation: none; translate: 0 var(--y1); }
   .arrived.end .car { translate: 0 calc(100cqh + 10cqw); }
@@ -78,11 +96,13 @@
   .rest:not(.end) .hint { visibility: visible; animation: lift 2.4s ease-in-out infinite; }
   @keyframes lift { 50% { translate: -50% -5px; } }
   .music { right: 10px; top: max(10px, env(safe-area-inset-top)); }
+  .stage:not(.lamps) .music { visibility: hidden; }   /* the tap that opens the invite starts the music */
   [hidden] { display: none !important; }
 
   @media (prefers-reduced-motion: reduce) {
     .road, .car, .words > * { transition-duration: .01s !important; transition-delay: 0s !important; }
-    .hint { animation: none !important; }
+    .hint, .door img, .door .caps { animation: none !important; }
+    .dark, .lit, .door { transition-duration: .01s !important; transition-delay: 0s !important; }
   }
 </style>
 </head>
@@ -90,6 +110,7 @@
 <main class="stage" id="stage">
   <div class="road">
     <img src="drive.webp" alt="">
+    <div class="dark"></div>
 
     <div class="words one">
       <p class="host">Dr. Anju Garg<br>&amp; Dr. Rakesh Garg</p>
@@ -115,6 +136,11 @@
 
   <img class="car" src="car.webp" alt="Shreya and Akshay in an ivory vintage car">
 
+  <button class="door" id="door" aria-label="Tap to open the invitation">
+    <img src="monogram.webp" alt="S &amp; A">
+    <span class="caps">Tap to open</span>
+  </button>
+
   <button class="pill hint" id="hint" aria-label="Next">↑ Swipe up</button>
   <button class="pill music" id="music" hidden>♪ Tap for music</button>
 </main>
@@ -137,14 +163,25 @@
     if (!here) requestAnimationFrame(watch)
   }
 
-  // start once the paintings and the lettering are in (or after 3 s, whatever has arrived)
-  const imgs = [...document.querySelectorAll('.road img, .car')]
+  // the lanterns: one pair per .lit, at these heights of the painting (%), lit from the top down
+  const LAMPS = [3.3, 19.2, 37.8, 56, 73.4, 92], dark = document.querySelector('.dark')
+  LAMPS.forEach((y, i) => dark.insertAdjacentHTML('afterend', `<div class="lit" style="--y:${y}%;--i:${i}"></div>`))
+
+  // wait for the painting and the lettering (or 3 s), then offer "Tap to open"
+  const imgs = [...document.querySelectorAll('.road img, .door img')]
   const ready = Promise.all([document.fonts.ready, ...imgs.map(i => i.complete || new Promise(r => (i.onload = i.onerror = r)))])
-  Promise.race([ready, new Promise(r => setTimeout(r, 3000))]).then(() => {
-    if (calm) return arrive()
-    stage.classList.add('go'); watch()
-    car.addEventListener('animationend', arrive, { once: true })
-  })
+  Promise.race([ready, new Promise(r => setTimeout(r, 3000))]).then(() => stage.classList.add('ready'))
+
+  // the tap: lanterns come on pair by pair, the dark lifts, and the car drives in
+  document.getElementById('door').onclick = () => {
+    stage.classList.add('lamps')
+    if (calm) { stage.classList.add('open'); return arrive() }
+    setTimeout(() => stage.classList.add('open'), 4 * 700 + 900)      // four pairs are on a phone's first screen
+    setTimeout(() => {
+      stage.classList.add('go'); watch()
+      car.addEventListener('animationend', arrive, { once: true })
+    }, 4 * 700 + 2600)
+  }
 
   // one swipe up = the ending; a swipe down comes back
   const go = end => { if (stage.classList.contains('rest')) stage.classList.toggle('end', end) }
