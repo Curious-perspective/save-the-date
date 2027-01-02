@@ -9,14 +9,14 @@
   const PLACES = [
     { id: 'welcome', leg: 0, part: 0, url: 'music/welcome.mp3?v=2', from: 14, loop: [19.44000, 79.44000, 0.02], bar: [5.380, 1.5], gain: 0.5, in: [0, 0.8, 0], out: [3, 900] },
     { id: 'haldi', leg: 2, part: 0.34, url: 'music/haldi.mp3?v=2', from: 0.250, loop: [17.99600, 93.12643, 0.02], bar: [-3.924, 2.08696], gain: 0.4, in: [0, 1.2, 0], out: [3.5, 500] },
-    { id: 'cocktail', leg: 3, part: 0.5, url: 'music/cocktail.mp3?v=2', from: 0.100, loop: [6.48000, 47.16277, 0.02], bar: [6.440, 1.84922], gain: 0.48, in: [0.6, 1.5, 0], out: [3.5, 500] },
-    { id: 'baraat', leg: 6, part: 0.7, url: 'music/dhol.mp3?v=2', from: 0.5, loop: [0.5, 44.1224, 0.01], bar: [0.5, 1.3632], gain: 0.7, in: [0, 5, 350], out: [4.5, 600] },
-    { id: 'varmala', leg: 7, part: 0.33, url: 'music/shehnai.mp3?v=2', from: 4, loop: [9.58, 73.02, 1.5], rate: 1.0216, gain: 0.66, in: [0.8, 2.5, 0], out: [5, 300], drone: 1 },
-    { id: 'pheras', leg: 8, part: 0.5, url: 'music/pheras.mp3?v=2', from: 0.250, loop: [19.69000, 107.88000, 2.5], rate: 1.0595, gain: 0.63, in: [0.5, 3, 0], out: [4.5, 1500], drone: 1 },
-    { id: 'lanterns', leg: 9, part: 0.4, url: 'music/lanterns.mp3?v=2', from: 0.250, loop: [14.78000, 103.92000, 2.5], gain: 0.45, in: [0.5, 2, 0], out: [5, 1500] },
+    { id: 'cocktail', leg: 3, part: 0.33, url: 'music/cocktail.mp3?v=2', from: 0.100, loop: [6.48000, 47.16277, 0.02], bar: [6.440, 1.84922], gain: 0.48, in: [0.6, 1.5, 0], out: [3.5, 500] },
+    { id: 'baraat', leg: 5, part: 0.7, url: 'music/dhol.mp3?v=2', from: 0.5, loop: [0.5, 44.1224, 0.01], bar: [0.5, 1.3632], gain: 0.7, in: [0, 5, 350], out: [4.5, 600] },
+    { id: 'varmala', leg: 6, part: 0.33, url: 'music/shehnai.mp3?v=2', from: 4, loop: [9.58, 73.02, 1.5], rate: 1.0216, gain: 0.66, in: [0.8, 2.5, 0], out: [5, 300], drone: 1 },
+    { id: 'pheras', leg: 7, part: 0.43, url: 'music/pheras.mp3?v=2', from: 0.250, loop: [19.69000, 107.88000, 2.5], rate: 1.0595, gain: 0.63, in: [0.5, 3, 0], out: [4.5, 1500], drone: 1 },
+    { id: 'lanterns', leg: 8, part: 0.4, url: 'music/lanterns.mp3?v=2', from: 0.250, loop: [14.78000, 103.92000, 2.5], gain: 0.45, in: [0.5, 2, 0], out: [5, 1500] },
   ]
   const OPEN = 20000, TANPURA = { id: 'drone', url: 'music/drone.mp3?v=2', from: 0.5, loop: [0.5, 6.325011, 0.01], gain: 1.6 } // soft, 3 s to arrive and 6 to leave
-  const LEGS = 11 // if a stop is added to the story or taken out, PLACES has to follow. v86: the drum stop is gone (varmala, pheras, lanterns one leg earlier) and the last leg is the Thank You lantern, where the lanterns piece plays on
+  const LEGS = 10 // v87: no stop at the house gate (cocktail is now a third of the way from the Haldi to the board). if a stop is added to the story or taken out, PLACES has to follow. v86: the drum stop is gone (varmala, pheras, lanterns one leg earlier) and the last leg is the Thank You lantern, where the lanterns piece plays on
 
   const ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' }), master = ctx.createGain()
   master.gain.value = 0; master.connect(ctx.destination)
