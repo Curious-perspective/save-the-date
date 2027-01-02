@@ -44,7 +44,7 @@
   .date { font-size: 5.6cqw; font-weight: 600; color: #2B2620; }
   .rule { width: 12cqw; height: 1px; background: currentColor; }
   .gap-s { margin-top: 2.2cqw; } .gap-m { margin-top: 3cqw; }
-  .thanks { font-family: 'Pinyon Script', cursive; font-size: 12.5cqw; line-height: 1; white-space: nowrap; color: #2B2620; }
+  .thanks { font-family: 'Pinyon Script', cursive; font-size: 11cqw; line-height: 1; white-space: nowrap; color: #2B2620; }
 
   .car { position: absolute; left: calc(50% - var(--car-w) / 2); top: 0; width: var(--car-w);
     translate: 0 var(--y0); filter: drop-shadow(0 1.2cqw 1.6cqw rgba(0, 0, 0, .45));
@@ -149,7 +149,7 @@
     if (Math.abs(acc) > 12) go(acc > 0)
   }, { passive: true })
   addEventListener('keydown', e => {
-    if (e.target.closest('a, button')) return
+    if (e.target.closest?.('a, button')) return
     if (['ArrowDown', 'PageDown', ' '].includes(e.key)) go(true)
     if (['ArrowUp', 'PageUp'].includes(e.key)) go(false)
   })
