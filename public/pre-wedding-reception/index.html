@@ -73,10 +73,10 @@
   /* THE OPENING: the drive at night, only the monogram glowing. A tap lights the lanterns pair by pair
      (each .lit is the same painting seen through two round windows over the dark), then the dark lifts. */
   .dark { position: absolute; inset: 0; background: #060a07; opacity: .9; transition: opacity 3s ease; }
-  .lit { position: absolute; inset: 0; background: url(drive.webp) 0 0 / 100% 100%; opacity: 0; transition: opacity 1.4s ease;
-    --m: #000 0%, rgba(0,0,0,.55) 45%, transparent 100%;
-    -webkit-mask-image: radial-gradient(circle 27cqw at 27.4% var(--y), var(--m)), radial-gradient(circle 27cqw at 72.6% var(--y), var(--m));
-    mask-image: radial-gradient(circle 27cqw at 27.4% var(--y), var(--m)), radial-gradient(circle 27cqw at 72.6% var(--y), var(--m)); }
+  .lit { position: absolute; inset: 0; background: url(drive.webp) 0 0 / 100% 100%; opacity: 0; transition: opacity 2.2s ease;
+    --m: rgba(0,0,0,.9) 0%, rgba(0,0,0,.5) 22%, rgba(0,0,0,.2) 50%, rgba(0,0,0,.06) 75%, transparent 100%;   /* a soft, wide vignette, not a spotlight: his call */
+    -webkit-mask-image: radial-gradient(circle 52cqw at 27.4% var(--y), var(--m)), radial-gradient(circle 52cqw at 72.6% var(--y), var(--m));
+    mask-image: radial-gradient(circle 52cqw at 27.4% var(--y), var(--m)), radial-gradient(circle 52cqw at 72.6% var(--y), var(--m)); }
   .lamps .lit { opacity: 1; transition-delay: calc(var(--i) * .7s); }
   .open .dark { opacity: 0; }
   .door { position: absolute; z-index: 2; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
