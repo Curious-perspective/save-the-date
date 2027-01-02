@@ -1,78 +1,70 @@
-// The music of the invite. Everything about it is in this file and in music/; the invite itself is not changed.
-// It looks at where the story is (window.opening()) and brings in the music of that place, always on a bar line.
+// The music of the invite: seven real recordings, one per place. It looks at where the story is (window.opening()) and changes the piece there.
+// The five Epidemic Sound pieces (welcome, haldi, cocktail, pheras, lanterns) were cut from full files by source/trim.py; they need a plan that is active when the invite goes live.
 {
-  // 90 beats a minute: a bar is 8/3 s, every piece is 8 bars. Each file has half a second extra on both sides of its loop
-  const BAR = 8 / 3, PAD = 0.5, PIECE = 64 / 3, DRONE = 5.825011337868481, OPEN = 16000 // Hz: the files hold nothing above it
-  // [the swipe after which it changes, how far along that way (0 to 1), piece, tanpura under it]. Swipe 0 = the first one
+  // leg, part: after which swipe it changes, and how far along that way (0 to 1). from: where the piece starts. loop: [from, to, crossfade], in seconds of the file.
+  // The parts are three quarters of the JOURNEY, when the next place comes into view (the couple's call, 2 Jan 2027). A leg also holds the writing before we leave and after we land, so they differ.
+  // bar: [a bar line, length]: the old piece is left on one of its own bar lines. rate: 1.0595 = one note higher, so that everything is in D. gain: all about equally loud.
+  // in: [starts after, grows over (s), opens from Hz (0 = not dull)]; out: [this piece leaves over (s), dull to Hz]
   const PLACES = [
-    [0, 0, 'welcome'],
-    [2, 0.04, 'haldi', 1],     // as we take off, so it is there when we land
-    [3, 0.1, 'cocktail'],      // as the day goes
-    [6, 0.42, 'baraat', 1],    // from far over the valley at dawn
-    [8, 0.2, 'varmala', 1],    // before the rose arches
-    [9, 0.35, 'pheras', 1],    // in the lit forest
-    [10, 0.3, 'lanterns'],
-  ].map(([leg, part, id, drone]) => ({ leg, part, id, drone: drone || 0, dhol: id === 'baraat' }))
-  // The last three changes have a beat on both sides, so they simply melt (one bar in, two bars out). In the first three the drums and the brightness jump
-  // (no drums -> all drums, bright -> soft, piano -> brass). There the new piece comes from far: quiet and dull first, then it opens over some bars, while the old one
-  // goes dull and away; and it starts at the bar whose chords fit best with what is playing. Found by measuring (docs/music-example/source/tune.py).
-  // bars = for each of the 8 bars of the old piece, the bar of the new one to start with (0 = its first).
-  // out: [bars long, dull to Hz, bend, first bars at full strength]; come and dhol: [starts, ends (bars), dull from Hz, bend of the opening, bend of the loudness]
-  const SOFT = {
-    'welcome>haldi': { bars: [0, 7, 0, 3, 4, 7, 0, 7], out: [5, 2500, 1, 0.5], come: [0, 6, 600, 1.5, 1] },
-    'haldi>cocktail': { bars: [3, 3, 2, 1, 2, 1, 2, 2], out: [4, 2500, 1.6, 0], come: [0.5, 5, 1000, 0.6, 1.5, 4] },
-    'cocktail>baraat': { bars: [1, 2, 7, 0, 1, 2, 3, 0], out: [4, 700, 1, 0], come: [0, 5, 1000, 0.6, 1.5], dhol: [0, 6, 250, 0.6, 1.5] },
-  }
+    { id: 'welcome', leg: 0, part: 0, url: 'music/welcome.mp3?v=2', from: 0.000, loop: [19.44000, 79.44000, 0.02], bar: [5.380, 1.5], gain: 0.5, in: [0, 0.8, 0], out: [3, 900] },
+    { id: 'haldi', leg: 2, part: 0.48, url: 'music/haldi.mp3?v=2', from: 0.250, loop: [17.99600, 93.12643, 0.02], bar: [-3.924, 2.08696], gain: 0.4, in: [0, 1.2, 0], out: [3.5, 500] },
+    { id: 'cocktail', leg: 3, part: 0.7, url: 'music/cocktail.mp3?v=2', from: 0.100, loop: [6.48000, 47.16277, 0.02], bar: [6.440, 1.84922], gain: 0.48, in: [0.6, 1.5, 0], out: [3.5, 500] },
+    { id: 'baraat', leg: 6, part: 0.72, url: 'music/dhol.mp3?v=2', from: 0.5, loop: [0.5, 44.1224, 0.01], bar: [0.5, 1.3632], gain: 0.7, in: [0, 5, 350], out: [4.5, 600] },
+    { id: 'varmala', leg: 8, part: 0.63, url: 'music/shehnai.mp3?v=2', from: 4, loop: [9.58, 73.02, 1.5], rate: 1.0216, gain: 0.66, in: [0.8, 2.5, 0], out: [5, 300], drone: 1 },
+    { id: 'pheras', leg: 9, part: 0.58, url: 'music/pheras.mp3?v=2', from: 0.250, loop: [19.69000, 107.88000, 2.5], rate: 1.0595, gain: 0.63, in: [0.5, 3, 0], out: [4.5, 1500], drone: 1 },
+    { id: 'lanterns', leg: 10, part: 0.64, url: 'music/lanterns.mp3?v=2', from: 0.250, loop: [14.78000, 103.92000, 2.5], gain: 0.45, in: [0.5, 2, 0], out: [5, 1500] },
+  ]
+  const OPEN = 20000, TANPURA = { id: 'drone', url: 'music/drone.mp3?v=2', from: 0.5, loop: [0.5, 6.325011, 0.01], gain: 1.6 } // soft, 3 s to arrive and 6 to leave
   const LEGS = 11 // if a stop is added to the story or taken out, PLACES has to follow
 
   const ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' }), master = ctx.createGain()
   master.gain.value = 0; master.connect(ctx.destination)
   try { navigator.audioSession.type = 'playback' } catch {} // iPhone: also with the silent switch on
 
-  // ---- the files: fetched one ahead, and only what plays or comes next is kept unpacked (about 8 MB a piece)
-  const raw = {}, buf = {}, live = {}
-  const load = (id) => raw[id] ??= fetch(`music/${id}.mp3`, { priority: 'low' }).then((r) => { if (!r.ok) throw new Error(id + ' ' + r.status); return r.arrayBuffer() }).catch((e) => { delete raw[id]; throw e })
-  const unpack = (id) => buf[id] ??= load(id).then((b) => ctx.decodeAudioData(b.slice(0))).catch((e) => { delete buf[id]; throw e })
-  const needs = (p) => [p.id, ...(p.drone ? ['drone'] : []), ...(p.dhol ? ['dhol'] : [])]
+  // ---- the files: only what plays or comes next is kept unpacked
+  const buf = {}, live = {}
+  const unpack = (p) => buf[p.id] ??= fetch(p.url, { priority: 'low' }).then((r) => { if (!r.ok) throw new Error(p.id + ' ' + r.status); return r.arrayBuffer() }).then((b) => ctx.decodeAudioData(b)).then((b) => {
+    // the end of the loop melts into what comes before its start, so the jump back is not heard
+    const [a, z, x] = p.loop.map((t) => Math.round(t * b.sampleRate))
+    for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < x; i++) { const k = (i + 1) / x * Math.PI / 2; d[z - x + i] = d[z - x + i] * Math.cos(k) + d[a - x + i] * Math.sin(k) } }
+    return b
+  }).catch((e) => { delete buf[p.id]; throw e })
+  const needs = (p) => [p, ...(p.drone ? [TANPURA] : [])]
   const prepare = (p) => Promise.all(needs(p).map(unpack))
   const release = (id) => { const v = live[id]; delete live[id]; delete buf[id]; if (v) { v.s.stop(); v.s.disconnect(); v.f.disconnect(); v.g.disconnect(); try { v.s.buffer = null } catch {} } } // without the null Safari keeps it for ever
-  const voice = async (id, at, bar = 0) => { // zero = when its first bar was, or would have been
-    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = await buf[id]
-    f.type = 'lowpass'; f.Q.value = -3; f.frequency.value = OPEN
-    s.loop = true; s.loopStart = PAD; s.loopEnd = PAD + (id === 'drone' ? DRONE : PIECE); g.gain.value = 0; s.connect(f).connect(g).connect(master); s.start(at, PAD + bar * BAR); live[id] = { s, f, g, zero: at - bar * BAR }
-  }
-  const fade = (id, to, at, secs) => { const g = live[id].g.gain; g.setValueAtTime(1 - to, at); g.linearRampToValueAtTime(to, at + secs) }
   // a line from a list of values; u runs from 0 to 1 over the time given
   const draw = (param, f, at, secs) => param.setValueCurveAtTime(Float32Array.from({ length: 129 }, (_, i) => f(i / 128)), at, secs)
-  const away = (id, [bars, hz, bend, full], at) => { draw(live[id].f.frequency, (u) => OPEN * (hz / OPEN) ** (u ** bend), at, bars * BAR); draw(live[id].g.gain, (u) => Math.cos(Math.PI / 2 * u), at + full * BAR, (bars - full) * BAR) }
-  const come = (id, [a, b, hz, open, loud, there = b], at) => { live[id].f.frequency.value = hz; draw(live[id].f.frequency, (u) => hz * (OPEN / hz) ** (u ** open), at + a * BAR, (b - a) * BAR); draw(live[id].g.gain, (u) => Math.sin(Math.PI / 2 * u ** loud), at + a * BAR, (there - a) * BAR) }
+  const come = async (p, at, secs, hz = 0) => {
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), rate = p.rate || 1, top = Math.min(OPEN, ctx.sampleRate / 2); s.buffer = await buf[p.id]; at = Math.max(at, ctx.currentTime + 0.02)
+    f.type = 'lowpass'; f.Q.value = -3; f.frequency.value = hz || top; if (hz) draw(f.frequency, (u) => hz * (top / hz) ** u, at, secs)
+    s.playbackRate.value = rate; s.loop = true; s.loopStart = p.loop[0]; s.loopEnd = p.loop[1]
+    g.gain.value = 0; draw(g.gain, (u) => p.gain * Math.sin(Math.PI / 2 * u), at, secs)
+    s.connect(f).connect(g).connect(master); s.start(at, p.from); live[p.id] = { s, f, g, p, at, rate, top }
+  }
+  const away = (id, at, secs, hz) => { const v = live[id]; draw(v.f.frequency, (u) => v.top * (hz / v.top) ** u, at, secs); draw(v.g.gain, (u) => v.p.gain * Math.cos(Math.PI / 2 * u), at, secs) }
   const until = (t) => new Promise((ok) => { const i = setInterval(() => { if (ctx.currentTime >= t) { clearInterval(i); ok() } }, 100) }) // the music's own clock: it stands still while the music is off
+  const line = (v) => { // the next bar line of what is playing now
+    const soon = ctx.currentTime + 0.1; if (!v?.p.bar) return soon
+    const [a, z] = v.p.loop, [b0, bar] = v.p.bar; let pos = v.p.from + (soon - v.at) * v.rate; if (pos > z) pos = a + (pos - a) % (z - a)
+    return soon + ((b0 - pos) % bar + bar) % bar / v.rate
+  }
 
-  // ---- the changes, one at a time: the new piece comes in one bar, the old one leaves in two
-  let t0, cur = -1, want = 0, busy = false, again = 0
+  // ---- the changes, one at a time
+  let cur = -1, want = 0, busy = false, again = 0
   const go = async () => {
     if (busy) return; busy = true
     try {
       while (cur !== want) {
-        const to = want, p = PLACES[to], old = PLACES[cur]
+        const to = want, p = PLACES[to], old = PLACES[cur], had = Object.keys(live), will = needs(p).map((x) => x.id)
         await prepare(p) // the old piece goes on until this one is there
-        t0 ??= ctx.currentTime + 0.05
-        const at = t0 + Math.max(0, Math.ceil((ctx.currentTime + 0.1 - t0) / BAR)) * BAR, lead = p.dhol ? BAR : 0, had = Object.keys(live), will = needs(p)
-        const soft = old && SOFT[old.id + '>' + p.id]
-        if (soft) {
-          const bar = soft.bars[(Math.round((at - live[old.id].zero) / BAR) % 8 + 8) % 8], long = Math.max(soft.out[0], soft.come[1], soft.dhol?.[1] ?? 0)
-          away(old.id, soft.out, at); await voice(p.id, at, bar); come(p.id, soft.come, at)
-          if (p.dhol) { await voice('dhol', at, bar); come('dhol', soft.dhol, at) }
-          if (p.drone && !live.drone) { await voice('drone', at); fade('drone', 1, at, 4 * BAR) }
-          const gone = had.filter((id) => !will.includes(id)); if (gone.includes('drone')) fade('drone', 0, at, 4 * BAR)
-          cur = to; await until(at + long * BAR + 0.1); gone.forEach(release); continue
-        }
-        for (const id of will) if (!live[id]) { const own = id === p.id; await voice(id, at + (own ? lead : 0)); fade(id, 1, at + (own ? lead : 0), !old ? 0.8 : own && !lead || id === 'dhol' ? BAR : 2 * BAR) }
-        const gone = had.filter((id) => !will.includes(id)); for (const id of gone) fade(id, 0, at, 2 * BAR + lead)
-        cur = to
-        await until(at + 2 * BAR + lead + 0.1); gone.forEach(release)
+        const at = line(old && live[old.id]), [wait, secs, hz] = p.in; let end = at + wait + secs
+        if (old) { away(old.id, at, ...old.out); end = Math.max(end, at + old.out[0]) }
+        if (p.drone && !live.drone) { await come(TANPURA, at, 3); end = Math.max(end, at + 3) }
+        await come(p, at + (old ? wait : 0), secs, hz)
+        const gone = had.filter((id) => !will.includes(id)); if (gone.includes('drone')) { away('drone', at, 6, 4000); end = Math.max(end, at + 6) }
+        cur = to; await until(end + 0.1); gone.forEach(release)
       }
-      const next = PLACES[cur + 1], keep = [...needs(PLACES[cur]), ...(next ? needs(next) : [])]
+      const next = PLACES[cur + 1], keep = [PLACES[cur], next].filter(Boolean).flatMap(needs).map((x) => x.id)
       for (const id in buf) if (!keep.includes(id)) release(id)
       if (next) prepare(next).catch(() => {})
     } catch (e) { console.warn('music:', e); again = performance.now() + 4000 } finally { busy = false }
@@ -118,7 +110,11 @@ body.hush .stage{cursor:pointer}body.hush #play>span{display:none}body.hush #pla
   document.addEventListener('visibilitychange', () => { document.hidden ? ctx.suspend() : wake() })
   ctx.addEventListener('statechange', show)
   if (on) master.gain.value = 1
-  show(); wake(); unpack('welcome').catch(() => {})
+  show(); wake(); unpack(PLACES[0]).catch(() => {})
+  // the credit the shehnai, dhol and tanpura ask for: one small link, only when the story has come to its end
+  const credit = document.createElement('a'); credit.id = 'credit'; credit.textContent = 'Music credits'; credit.href = 'music/CREDITS.txt'; credit.target = '_blank'; credit.hidden = true; document.body.append(credit)
+  css.textContent += '#credit{position:fixed;z-index:59;left:50%;bottom:env(safe-area-inset-bottom);transform:translateX(-50%);padding:14px 16px 8px;font:12px/1.2 Georgia,serif;letter-spacing:.03em;color:#FFF6E4;text-shadow:0 1px 3px #000c;text-decoration:none}#credit[hidden]{display:none}'
+  setInterval(() => { credit.hidden = window.opening?.()?.progress?.() !== 1 }, 400)
   setInterval(() => { if (!playing()) return; want = where(); if (cur !== want && performance.now() > again) go() }, 200)
   window.music = () => ({ state: ctx.state, on, playing: PLACES[cur]?.id, want: PLACES[want].id, busy, sounding: Object.keys(live), unpacked: Object.keys(buf), from, time: ctx.currentTime, ctx, master }) // for the tests
 }
