@@ -3,14 +3,14 @@
 {
   // leg, part: after which swipe it changes, and how far along that way (0 to 1). from: where the piece starts. loop: [from, to, crossfade], in seconds of the file.
   // The fade happens DURING the journey: it starts about half way and is over when the next place has arrived (the couple's call, 2 Jan 2027; from three quarters on was too late, at once on leaving too early).
-  // A leg also holds the writing before we leave and after we land, so the parts differ. The shehnai is the exception: it starts at the first rose arch.
+  // A leg also holds the writing before we leave and after we land, so the parts differ. The couple's own cues: the dhol starts once the hornbills have come down to the mango trees, the shehnai at the first rose arch.
   // bar: [a bar line, length]: the old piece is left on one of its own bar lines. rate: 1.0595 = one note higher, so that everything is in D. gain: all about equally loud.
   // in: [starts after, grows over (s), opens from Hz (0 = not dull)]; out: [this piece leaves over (s), dull to Hz]
   const PLACES = [
     { id: 'welcome', leg: 0, part: 0, url: 'music/welcome.mp3?v=2', from: 14, loop: [19.44000, 79.44000, 0.02], bar: [5.380, 1.5], gain: 0.5, in: [0, 0.8, 0], out: [3, 900] },
     { id: 'haldi', leg: 2, part: 0.34, url: 'music/haldi.mp3?v=2', from: 0.250, loop: [17.99600, 93.12643, 0.02], bar: [-3.924, 2.08696], gain: 0.4, in: [0, 1.2, 0], out: [3.5, 500] },
     { id: 'cocktail', leg: 3, part: 0.5, url: 'music/cocktail.mp3?v=2', from: 0.100, loop: [6.48000, 47.16277, 0.02], bar: [6.440, 1.84922], gain: 0.48, in: [0.6, 1.5, 0], out: [3.5, 500] },
-    { id: 'baraat', leg: 6, part: 0.58, url: 'music/dhol.mp3?v=2', from: 0.5, loop: [0.5, 44.1224, 0.01], bar: [0.5, 1.3632], gain: 0.7, in: [0, 5, 350], out: [4.5, 600] },
+    { id: 'baraat', leg: 6, part: 0.7, url: 'music/dhol.mp3?v=2', from: 0.5, loop: [0.5, 44.1224, 0.01], bar: [0.5, 1.3632], gain: 0.7, in: [0, 5, 350], out: [4.5, 600] },
     { id: 'varmala', leg: 8, part: 0.27, url: 'music/shehnai.mp3?v=2', from: 4, loop: [9.58, 73.02, 1.5], rate: 1.0216, gain: 0.66, in: [0.8, 2.5, 0], out: [5, 300], drone: 1 },
     { id: 'pheras', leg: 9, part: 0.5, url: 'music/pheras.mp3?v=2', from: 0.250, loop: [19.69000, 107.88000, 2.5], rate: 1.0595, gain: 0.63, in: [0.5, 3, 0], out: [4.5, 1500], drone: 1 },
     { id: 'lanterns', leg: 10, part: 0.4, url: 'music/lanterns.mp3?v=2', from: 0.250, loop: [14.78000, 103.92000, 2.5], gain: 0.45, in: [0.5, 2, 0], out: [5, 1500] },
