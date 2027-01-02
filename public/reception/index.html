@@ -66,7 +66,7 @@
   .arrived:not(.end) .car { transition: translate 6s cubic-bezier(.2, .5, .3, 1); } /* coming back */
 
   button, .btn { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-decoration: none; }
-  .cal { display: flex; flex-direction: column; gap: 2.2cqw; align-items: center; margin-top: 1cqw; }
+  .cal { margin-top: 1cqw; }
   .btn { font-size: 2.7cqw; letter-spacing: .18em; text-transform: uppercase;
     padding: 2.6cqw 4.4cqw; border: 1px solid #6E4F22; border-radius: 99px; color: #2B2620; }
   .btn.solid { background: #2B2620; color: #F3EBDA; border-color: #2B2620; }
@@ -108,12 +108,8 @@
       <p class="ital">It would mean the world to us<br>to have you there, and we look<br>forward to celebrating<br>this evening with you.</p>
       <span class="rule"></span>
       <p class="caps ink">See you there</p>
-      <div class="cal">
-        <p class="caps">Add to calendar</p>
-        <a class="btn solid" target="_blank" rel="noopener"
-           href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Shreya+%26+Akshay+%C2%B7+Pre-Wedding+Reception&dates=20270213T133000Z/20270213T173000Z&location=Bahadurgarh,+Haryana">Google</a>
-        <a class="btn" href="reception.ics" download>Apple · Outlook</a>
-      </div>
+      <a class="btn solid cal" target="_blank" rel="noopener"
+         href="https://www.google.com/maps/search/?api=1&query=Bahadurgarh%2C+Haryana">Get directions</a>
     </div>
   </div>
 
@@ -132,9 +128,8 @@
   // a line shows once the car's boot is well past it; whatever is left shows, one by one, when the car has stopped
   const arrive = () => {
     here = true; stage.classList.add('arrived')
-    const rest = lines.filter(l => !l.classList.contains('on'))
-    rest.forEach((l, i) => setTimeout(() => l.classList.add('on'), calm ? 0 : 500 + i * 700))
-    setTimeout(() => stage.classList.add('rest'), calm ? 0 : 1800 + rest.length * 700)
+    stage.classList.add('rest')                       // "Swipe up" shows the moment the car stops: his call
+    lines.filter(l => !l.classList.contains('on')).forEach((l, i) => setTimeout(() => l.classList.add('on'), calm ? 0 : i * 350))
   }
   const watch = () => {
     const edge = car.getBoundingClientRect().top - stage.clientWidth * .1
@@ -170,14 +165,20 @@
   })
   document.getElementById('hint').onclick = () => go(true)
 
-  // music: the button only exists once a music.mp3 sits beside this page; sound starts on a tap
+  // music: phones allow no sound before the guest touches the page, so it starts on the first tap, swipe or key;
+  // the corner button is then the off switch. Once the guest stops it, it never restarts by itself.
   const audio = document.getElementById('audio'), mb = document.getElementById('music')
-  fetch('music.mp3', { method: 'HEAD' }).then(r => { if (r.ok && /audio/.test(r.headers.get('content-type'))) mb.hidden = false }).catch(() => {})
+  let off = false
+  const play = () => { if (!off && audio.paused) audio.play().then(() => (mb.textContent = '♪')).catch(() => {}) }
+  fetch('music.mp3', { method: 'HEAD' }).then(r => {
+    if (!r.ok || !/audio/.test(r.headers.get('content-type'))) return
+    mb.hidden = false
+    for (const ev of ['touchend', 'click', 'keydown']) addEventListener(ev, e => { if (e.target !== mb) play() })
+  }).catch(() => {})
   mb.onclick = () => {
-    if (audio.paused) audio.play().then(() => (mb.textContent = '♪')).catch(() => {})
-    else { audio.pause(); mb.textContent = '♪ Music off' }
+    if (audio.paused) { off = false; play() } else { off = true; audio.pause(); mb.textContent = '♪ Music off' }
   }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) audio.pause() })
+  document.addEventListener('visibilitychange', () => { if (document.hidden) audio.pause(); else if (mb.textContent === '♪') play() })
 </script>
 </body>
 </html>
