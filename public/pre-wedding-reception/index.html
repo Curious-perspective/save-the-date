@@ -48,7 +48,7 @@
   /* the lettering lies on the stone (34.1%..66% of the painting) and rides with it */
   .words { position: absolute; left: 34.1%; width: 31.9%; top: 0; height: 100cqh;
     display: flex; flex-direction: column; align-items: center; text-align: center; padding: 9.5cqw 1cqw 0; }
-  .words.one { padding-top: 14cqw; height: calc(var(--y1) - 3.5cqw); max-height: 128cqw; justify-content: space-between; }
+  .words.one { padding-top: 19cqw; height: calc(var(--y1) - 3.5cqw); max-height: 128cqw; justify-content: space-between; }
   .words > * { opacity: 0; transition: opacity 1.8s ease; }
   .one > .on { opacity: 1; }                           /* each line shows once the car is well past it */
   .end .one > * { opacity: 0; transition: opacity 1.2s ease; }
@@ -59,7 +59,7 @@
   .end .two > :nth-child(n+5) { transition-delay: 7.1s; }
   .two > .ital:last-child { font-size: 2.8cqw; }
 
-  .host { font-size: 3.5cqw; line-height: 1.3; }
+  .host { font-size: 4.5cqw; line-height: 1.3; }
   .ital { font-style: italic; font-size: 3.2cqw; line-height: 1.35; }
   .caps { font-size: 2.7cqw; line-height: 1.6; text-transform: uppercase; letter-spacing: .3em; margin-right: -.3em; }
   .ink { color: #2B2620; }
@@ -139,10 +139,7 @@
         <p class="date">13 February 2027</p>
         <p class="ital">7 pm onwards</p>
       </div>
-      <div>
-        <p class="caps">City Park Resort</p>
-        <p class="ital">Main Rohtak Road, Mundka</p>
-      </div>
+      <p class="caps">City Park Resort</p>
     </div>
 
     <div class="words two">
